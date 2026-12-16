@@ -56,7 +56,7 @@ devflow/
 
 ## Project status
 
-**Planning / initial setup.** Implementation has not started.
+**Foundation in progress.** Initial React dashboard, NestJS API foundation, Prisma data model, workspace endpoints, analytics endpoint, and verified GitHub webhook delivery persistence are committed. The UI currently uses sample data; GitHub OAuth, event projection, authorization, and local runtime verification remain outstanding.
 
 ## Getting started
 
