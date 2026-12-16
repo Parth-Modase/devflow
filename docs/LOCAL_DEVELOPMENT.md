@@ -17,7 +17,7 @@ npm install
 
 ## 2. Configure environment
 
-Copy `.env.example` to `.env` in the repository root. The values are for local development only.
+On Windows PowerShell, run `Copy-Item .env.example .env` in the repository root. The values are for local development only. Edit `.env` only if you need to configure the GitHub webhook secret; never commit it.
 
 ## 3. Start local infrastructure
 
@@ -45,7 +45,7 @@ npm run dev:web
 
 Open [http://localhost:5173](http://localhost:5173).
 
-## Notes
+## Windows PowerShell quick start\n\n```powershell\ngit clone https://github.com/Parth-Modase/devflow.git\ncd devflow\nnpm install\nCopy-Item .env.example .env\ndocker compose up -d\n```\n\nOpen two VS Code terminals. Run `npm run dev:api` in one and `npm run dev:web` in the other.\n\n## Notes
 
 - The current dashboard uses illustrative sample data; it is not connected to GitHub yet.
 - PostgreSQL and Redis containers are provisioned, but application persistence and queue processing are not wired up yet.
