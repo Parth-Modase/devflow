@@ -1,117 +1,157 @@
-generator client { provider = "prisma-client-js" }
-datasource db { provider = "postgresql" url = env("DATABASE_URL") }
-enum WorkspaceRole { OWNER ADMIN MEMBER }
-enum PullRequestState { OPEN CLOSED MERGED }
-enum ReviewState { PENDING APPROVED CHANGES_REQUESTED COMMENTED }
-enum IssueState { OPEN CLOSED }
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum WorkspaceRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+enum PullRequestState {
+  OPEN
+  CLOSED
+  MERGED
+}
+
+enum ReviewState {
+  PENDING
+  APPROVED
+  CHANGES_REQUESTED
+  COMMENTED
+}
+
+enum IssueState {
+  OPEN
+  CLOSED
+}
+
 model User {
- id String @id @default(cuid())
- githubId String? @unique
- email String? @unique
- name String?
- avatarUrl String?
- memberships Membership[]
- reviews Review[]
- createdAt DateTime @default(now())
- updatedAt DateTime @updatedAt
+  id          String       @id @default(cuid())
+  githubId    String?      @unique
+  email       String?      @unique
+  name        String?
+  avatarUrl   String?
+  memberships Membership[]
+  reviews     Review[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
 }
+
 model Workspace {
- id String @id @default(cuid())
- name String
- slug String @unique
- memberships Membership[]
- repositories ConnectedRepository[]
- createdAt DateTime @default(now())
- updatedAt DateTime @updatedAt
+  id          String                 @id @default(cuid())
+  name        String
+  slug        String                 @unique
+  memberships Membership[]
+  repositories ConnectedRepository[]
+  createdAt   DateTime               @default(now())
+  updatedAt   DateTime               @updatedAt
 }
+
 model Membership {
- id String @id @default(cuid())
- role WorkspaceRole @default(MEMBER)
- userId String
- workspaceId String
- user User @relation(fields:[userId], references:[id], onDelete:Cascade)
- workspace Workspace @relation(fields:[workspaceId], references:[id], onDelete:Cascade)
- createdAt DateTime @default(now())
- @@unique([userId,workspaceId])
- @@index([workspaceId])
+  id          String        @id @default(cuid())
+  role        WorkspaceRole @default(MEMBER)
+  userId      String
+  workspaceId String
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace   Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  createdAt   DateTime      @default(now())
+
+  @@unique([userId, workspaceId])
+  @@index([workspaceId])
 }
+
 model ConnectedRepository {
- id String @id @default(cuid())
- githubId String @unique
- fullName String
- name String
- owner String
- url String
- defaultBranch String @default("main")
- isActive Boolean @default(true)
- workspaceId String
- workspace Workspace @relation(fields:[workspaceId], references:[id], onDelete:Cascade)
- pullRequests PullRequest[]
- issues Issue[]
- webhookEvents WebhookEvent[]
- createdAt DateTime @default(now())
- updatedAt DateTime @updatedAt
- @@index([workspaceId])
+  id            String       @id @default(cuid())
+  githubId      String       @unique
+  fullName      String
+  name          String
+  owner         String
+  url           String
+  defaultBranch String       @default("main")
+  isActive      Boolean      @default(true)
+  workspaceId   String
+  workspace     Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  pullRequests  PullRequest[]
+  issues        Issue[]
+  webhookEvents WebhookEvent[]
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@index([workspaceId])
 }
+
 model PullRequest {
- id String @id @default(cuid())
- githubId String @unique
- number Int
- title String
- body String?
- state PullRequestState @default(OPEN)
- authorLogin String
- url String
- isDraft Boolean @default(false)
- createdAtGithub DateTime
- mergedAtGithub DateTime?
- closedAtGithub DateTime?
- repositoryId String
- repository ConnectedRepository @relation(fields:[repositoryId], references:[id], onDelete:Cascade)
- reviews Review[]
- createdAt DateTime @default(now())
- updatedAt DateTime @updatedAt
- @@unique([repositoryId,number])
- @@index([repositoryId,state])
+  id              String              @id @default(cuid())
+  githubId        String              @unique
+  number          Int
+  title           String
+  body            String?
+  state           PullRequestState    @default(OPEN)
+  authorLogin     String
+  url             String
+  isDraft         Boolean             @default(false)
+  createdAtGithub DateTime
+  mergedAtGithub  DateTime?
+  closedAtGithub  DateTime?
+  repositoryId    String
+  repository      ConnectedRepository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  reviews         Review[]
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  @@unique([repositoryId, number])
+  @@index([repositoryId, state])
 }
+
 model Review {
- id String @id @default(cuid())
- githubId String @unique
- state ReviewState
- reviewerLogin String
- submittedAt DateTime?
- pullRequestId String
- pullRequest PullRequest @relation(fields:[pullRequestId], references:[id], onDelete:Cascade)
- reviewerId String?
- reviewer User? @relation(fields:[reviewerId], references:[id], onDelete:SetNull)
- createdAt DateTime @default(now())
- @@index([pullRequestId,state])
+  id            String      @id @default(cuid())
+  githubId      String      @unique
+  state         ReviewState
+  reviewerLogin String
+  submittedAt   DateTime?
+  pullRequestId String
+  pullRequest   PullRequest @relation(fields: [pullRequestId], references: [id], onDelete: Cascade)
+  reviewerId    String?
+  reviewer      User?       @relation(fields: [reviewerId], references: [id], onDelete: SetNull)
+  createdAt     DateTime    @default(now())
+
+  @@index([pullRequestId, state])
 }
+
 model Issue {
- id String @id @default(cuid())
- githubId String @unique
- number Int
- title String
- state IssueState @default(OPEN)
- authorLogin String
- url String
- repositoryId String
- repository ConnectedRepository @relation(fields:[repositoryId], references:[id], onDelete:Cascade)
- createdAtGithub DateTime
- createdAt DateTime @default(now())
- updatedAt DateTime @updatedAt
- @@unique([repositoryId,number])
- @@index([repositoryId,state])
+  id              String              @id @default(cuid())
+  githubId        String              @unique
+  number          Int
+  title           String
+  state           IssueState          @default(OPEN)
+  authorLogin     String
+  url             String
+  repositoryId    String
+  repository      ConnectedRepository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  createdAtGithub DateTime
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  @@unique([repositoryId, number])
+  @@index([repositoryId, state])
 }
+
 model WebhookEvent {
- id String @id @default(cuid())
- deliveryId String @unique
- eventName String
- action String?
- payload Json
- processedAt DateTime?
- repositoryId String?
- repository ConnectedRepository? @relation(fields:[repositoryId], references:[id], onDelete:SetNull)
- receivedAt DateTime @default(now())
- @@index([eventName,receivedAt])
+  id           String               @id @default(cuid())
+  deliveryId   String               @unique
+  eventName    String
+  action       String?
+  payload      Json
+  processedAt  DateTime?
+  repositoryId String?
+  repository   ConnectedRepository? @relation(fields: [repositoryId], references: [id], onDelete: SetNull)
+  receivedAt   DateTime             @default(now())
+
+  @@index([eventName, receivedAt])
 }
