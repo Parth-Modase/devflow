@@ -1,15 +1,23 @@
 {
-  "name":"devflow","version":"0.2.0","private":true,
-  "description":"Engineering collaboration and analytics platform",
-  "workspaces":["apps/*"],
-  "engines":{"node":">=22.12.0","npm":">=10.0.0"},
-  "scripts":{
-    "dev":"npm run dev --workspace @devflow/web",
-    "dev:web":"npm run dev --workspace @devflow/web",
-    "dev:api":"npm run start:dev --workspace @devflow/api",
-    "build":"npm run build --workspace @devflow/web && npm run build --workspace @devflow/api",
-    "typecheck":"npm run typecheck --workspace @devflow/web && npm run typecheck --workspace @devflow/api",
-    "db:generate":"npm run db:generate --workspace @devflow/api",
-    "db:migrate":"npm run db:migrate --workspace @devflow/api"
+  "name": "devflow",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Engineering collaboration and analytics platform",
+  "workspaces": [
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22.12.0",
+    "npm": ">=10.0.0"
+  },
+  "scripts": {
+    "dev": "npm run dev --workspace @devflow/web",
+    "dev:web": "npm run dev --workspace @devflow/web",
+    "dev:api": "npm run start:dev --workspace @devflow/api",
+    "build": "npm run build --workspace @devflow/web && npm run build --workspace @devflow/api",
+    "typecheck": "npm run typecheck --workspace @devflow/web && npm run typecheck --workspace @devflow/api",
+    "db:generate": "npm run db:generate --workspace @devflow/api",
+    "db:migrate": "npm run db:migrate --workspace @devflow/api",
+    "postinstall": "prisma generate --schema=apps/api/prisma/schema.prisma"
   }
 }
