@@ -3,25 +3,25 @@
 ## Phase 0 — Foundation
 
 - [ ] Confirm architecture and MVP boundaries.
-- [ ] Establish the monorepo and package manager.
-- [ ] Add frontend and backend applications.
-- [ ] Configure formatting, linting, and TypeScript.
+- [x] Establish the monorepo and package manager.
+- [x] Add frontend and backend applications.
+- [x] Configure TypeScript projects.
 - [ ] Add Docker Compose for local infrastructure.
 
 ## Phase 1 — Backend foundation
 
-- [ ] Create the NestJS API.
-- [ ] Configure PostgreSQL and database migrations.
-- [ ] Define users, workspaces, memberships, and repository entities.
-- [ ] Add request validation and centralized error handling.
+- [x] Create the NestJS API and health endpoint.
+- [x] Define the initial PostgreSQL schema with Prisma; migration still needs to be generated and run locally.
+- [x] Define users, workspaces, memberships, and repository entities.
+- [x] Add request validation for workspace creation.
 - [ ] Add automated tests for core services.
 
 ## Phase 2 — GitHub integration
 
 - [ ] Define the GitHub connection and permission model.
 - [ ] Fetch repository metadata, pull requests, issues, and reviews.
-- [ ] Implement secure webhook verification and event handling.
-- [ ] Make webhook processing idempotent.
+- [x] Implement HMAC webhook signature verification and delivery persistence.
+- [x] Make webhook delivery persistence idempotent using GitHub delivery IDs.
 - [ ] Persist normalized GitHub activity.
 
 ## Phase 3 — Workflow processing and analytics
@@ -34,9 +34,9 @@
 ## Phase 4 — Frontend
 
 - [ ] Build authentication and workspace flows.
-- [ ] Build the engineering overview dashboard.
+- [x] Build the initial engineering overview dashboard with sample data.
 - [ ] Build pull-request and issue views.
-- [ ] Add filters, status indicators, and detail views.
+- [x] Add pull-request status filters and client-side search.
 - [ ] Add loading, empty, and error states.
 
 ## Phase 5 — Quality and delivery
