@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'react'
 import { Activity, ArrowDownRight, ArrowUpRight, Bell, GitBranch, GitPullRequest, Github, LayoutDashboard, Search, Settings2, ShieldCheck, Users, CircleDot, Clock3, CheckCircle2, MoreHorizontal, Plus } from 'lucide-react'
 
 const pullRequests = [
@@ -23,6 +24,25 @@ function Metric({ label, value, change, icon: Icon, positive = true }: { label: 
 }
 
 function App() {
+  const [activeFilter, setActiveFilter] = useState('All')
+  const [searchQuery, setSearchQuery] = useState('')
+  const filteredPullRequests = useMemo(() => {
+    return pullRequests.filter((pr) => {
+      const matchesFilter =
+        activeFilter === 'All' ||
+        (activeFilter === 'Needs review' && pr.status === 'Review needed') ||
+        (activeFilter === 'Approved' && pr.status === 'Approved') ||
+        (activeFilter === 'Draft' && pr.status === 'Draft')
+      const query = searchQuery.trim().toLowerCase()
+      const matchesSearch =
+        query.length === 0 ||
+        pr.title.toLowerCase().includes(query) ||
+        pr.repo.toLowerCase().includes(query) ||
+        pr.id.toLowerCase().includes(query)
+      return matchesFilter && matchesSearch
+    })
+  }, [activeFilter, searchQuery])
+
   return <div className="app-shell">
     <aside className="sidebar">
       <div className="brand"><div className="brand-mark"><GitBranch size={19}/></div><span>devflow</span><span className="brand-beta">BETA</span></div>
@@ -40,9 +60,9 @@ function App() {
       <div className="sidebar-bottom"><div className="sync-card"><div className="sync-icon"><ShieldCheck size={17}/></div><strong>All systems operational</strong><p>Your workspace is running smoothly.</p></div><a className="nav-item"><Settings2 size={17}/> Settings</a><div className="profile"><div className="profile-avatar">PM</div><div><strong>Parth Modase</strong><small>Workspace admin</small></div><MoreHorizontal size={18}/></div></div>
     </aside>
     <main className="main-content">
-      <header className="topbar"><div className="breadcrumbs">Workspace <span>/</span> <strong>Overview</strong></div><div className="top-actions"><div className="search-box"><Search size={15}/><span>Search anything...</span><kbd>⌘ K</kbd></div><button className="icon-button" aria-label="Notifications"><Bell size={18}/><i/></button><div className="top-avatar">PM</div></div></header>
+      <header className="topbar"><div className="breadcrumbs">Workspace <span>/</span> <strong>Overview</strong></div><div className="top-actions"><label className="search-box"><Search size={15}/><input aria-label="Search pull requests" placeholder="Search pull requests..." value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} /></label><button className="icon-button" aria-label="Notifications"><Bell size={18}/><i/></button><div className="top-avatar">PM</div></div></header>
       <div className="page-wrap">
-        <section className="welcome-row"><div><div className="eyebrow">MONDAY, DECEMBER 16, 2026</div><h1>Engineering overview<span>.</span></h1><p>Here's what's happening across your engineering workspace.</p></div><button className="primary-button"><Plus size={16}/> Connect repository</button></section>
+        <section className="welcome-row"><div><div className="eyebrow">WEDNESDAY, DECEMBER 16, 2026</div><h1>Engineering overview<span>.</span></h1><p>Here's what's happening across your engineering workspace.</p></div><button className="primary-button"><Plus size={16}/> Connect repository</button></section>
         <section className="metrics-grid">
           <Metric label="Open pull requests" value="24" change="12.5%" icon={GitPullRequest}/>
           <Metric label="Awaiting review" value="08" change="2.4%" icon={Clock3} positive={false}/>
@@ -50,11 +70,11 @@ function App() {
           <Metric label="Avg. time to merge" value="1.8d" change="14.3%" icon={Activity}/>
         </section>
         <section className="content-grid">
-          <article className="panel pr-panel"><div className="panel-heading"><div><h2>Pull request activity</h2><p>Keep track of what needs your team's attention.</p></div><button className="text-button">View all <ArrowUpRight size={14}/></button></div><div className="filter-row"><button className="filter-chip selected">All <span>24</span></button><button className="filter-chip">Needs review <span>8</span></button><button className="filter-chip">Approved <span>11</span></button><button className="filter-chip">Draft <span>5</span></button></div><div className="pr-list">{pullRequests.map(pr => <div className="pr-row" key={pr.id}><div className="pr-icon"><GitPullRequest size={17}/></div><div className="pr-main"><div className="pr-title">{pr.title}</div><div className="pr-meta"><span>{pr.id}</span><span>·</span><span>{pr.repo}</span><span>·</span><span>{pr.age}</span></div></div><span className={'status-pill ' + pr.tone}>{pr.status}</span><div className="reviewer-stack">{pr.reviewers.map((r,i)=><span key={r} className={'mini-avatar avatar-' + i}>{r}</span>)}</div></div>)}</div><div className="panel-footer">Showing 4 of 24 pull requests <button className="text-button">See all <ArrowUpRight size={13}/></button></div></article>
+          <article className="panel pr-panel"><div className="panel-heading"><div><h2>Pull request activity</h2><p>Keep track of what needs your team's attention.</p></div><button className="text-button">View all <ArrowUpRight size={14}/></button></div><div className="filter-row">{['All', 'Needs review', 'Approved', 'Draft'].map((filter) => <button key={filter} onClick={() => setActiveFilter(filter)} className={'filter-chip ' + (activeFilter === filter ? 'selected' : '')}>{filter}</button>)}</div><div className="pr-list">{filteredPullRequests.map(pr => <div className="pr-row" key={pr.id}><div className="pr-icon"><GitPullRequest size={17}/></div><div className="pr-main"><div className="pr-title">{pr.title}</div><div className="pr-meta"><span>{pr.id}</span><span>·</span><span>{pr.repo}</span><span>·</span><span>{pr.age}</span></div></div><span className={'status-pill ' + pr.tone}>{pr.status}</span><div className="reviewer-stack">{pr.reviewers.map((r,i)=><span key={r} className={'mini-avatar avatar-' + i}>{r}</span>)}</div></div>)}</div><div className="panel-footer">Showing {filteredPullRequests.length} of {pullRequests.length} sample pull requests <button className="text-button">See all <ArrowUpRight size={13}/></button></div></article>
           <article className="panel activity-panel"><div className="panel-heading"><div><h2>Team activity</h2><p>Latest updates from your repositories.</p></div><button className="more-button" aria-label="More activity options"><MoreHorizontal size={18}/></button></div><div className="activity-list">{events.map((event,i)=><div className="event-row" key={i}><div className={'event-avatar ' + event.color}>{event.initials}</div><div className="event-copy"><p>{event.text} <strong>{event.target}</strong></p><span>{event.time}</span></div></div>)}</div><button className="activity-link">View activity log <ArrowUpRight size={14}/></button></article>
         </section>
         <section className="bottom-note"><div className="note-icon"><Github size={18}/></div><div><strong>Bring your repositories into DevFlow</strong><p>Connect GitHub to turn pull requests, reviews, and issues into actionable engineering insights.</p></div><button className="secondary-button">Connect GitHub <ArrowUpRight size={14}/></button></section>
-        <footer>DevFlow <span>·</span> Engineering, in sync. <span className="footer-right">Demo workspace · Sample data</span></footer>
+        <footer>DevFlow <span>·</span> Engineering, in sync. <span className="footer-right">Demo workspace · Illustrative sample data</span></footer>
       </div>
     </main>
   </div>
