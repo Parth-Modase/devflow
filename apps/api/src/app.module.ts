@@ -4,6 +4,7 @@ import { AnalyticsModule } from './analytics/analytics.module';
 import { HealthController } from './health/health.controller';
 import { PrismaModule } from './prisma/prisma.module';
 import { RepositoriesModule } from './repositories/repositories.module';
+import { WebhooksModule } from './webhooks/webhooks.module';
 import { WorkspacesModule } from './workspaces/workspaces.module';
 
 @Module({
@@ -13,6 +14,7 @@ import { WorkspacesModule } from './workspaces/workspaces.module';
     WorkspacesModule,
     RepositoriesModule,
     AnalyticsModule,
+    WebhooksModule,
   ],
   controllers: [HealthController],
 })
