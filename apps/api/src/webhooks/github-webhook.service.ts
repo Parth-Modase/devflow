@@ -51,7 +51,7 @@ export class GithubWebhookService {
     const fullName = repositoryPayload?.full_name;
 
     const repository = fullName
-      ? await this.prisma.connectedRepository.findUnique({
+      ? await this.prisma.connectedRepository.findFirst({
           where: { fullName },
           select: { id: true },
         })
