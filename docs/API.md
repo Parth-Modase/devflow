@@ -56,3 +56,20 @@ When there is no merge history, `averageTimeToMergeHours` is `null`.
 ## Current API limitations
 
 These endpoints are an initial development foundation. Authentication, workspace membership authorization, pagination, rate limiting, and GitHub synchronization must be implemented before exposing them to untrusted users. The analytics endpoint reports only data already stored in the DevFlow database.
+
+## GitHub Webhooks
+
+### POST /webhooks/github
+
+Accepts GitHub webhook deliveries after verifying the `X-Hub-Signature-256` HMAC against the raw request body and `GITHUB_WEBHOOK_SECRET`.
+
+Required headers:
+- `X-Hub-Signature-256`
+- `X-GitHub-Delivery`
+- `X-GitHub-Event`
+
+The delivery ID is unique. Replayed deliveries are acknowledged as duplicates rather than inserted again. Verified deliveries are persisted for later processing; event-specific projection into pull requests and issues is not implemented yet.
+
+## Security note
+
+The webhook endpoint rejects requests when the secret is not configured or the signature is invalid. Configure a random secret in your local `.env` file and configure the same value in the GitHub webhook settings. Never commit the real secret.
