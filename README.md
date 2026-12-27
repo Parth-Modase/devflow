@@ -6,7 +6,7 @@
 
 DevFlow is a full-stack platform concept that brings repository activity, pull-request workflows, code reviews, issues, and engineering-flow metrics into one workspace.
 
-> **Current stage:** active MVP development. The dashboard currently uses illustrative data. The API, database schema, and webhook delivery foundation are in place; live GitHub synchronization and authentication are not yet complete.
+> **Current stage:** active MVP development. The dashboard now reads workspace metrics and pull requests from the API. A repeatable synthetic demo seed is available. Live GitHub installation/OAuth, authentication, and authorization are not yet complete.
 
 ## Why DevFlow?
 
@@ -25,7 +25,7 @@ The goal is to surface workflow bottlenecks and team context—not to rank indiv
 - React + TypeScript dashboard scaffold.
 - Engineering overview with metric cards, pull-request activity, and team activity panels.
 - Client-side pull-request search and status filters.
-- Clearly labelled illustrative sample data.
+- API-backed workspace metrics and pull-request list, with an explicit demo fallback when the API is unavailable.
 
 ### API
 - NestJS API with a global `/api` prefix.
@@ -33,11 +33,14 @@ The goal is to surface workflow bottlenecks and team context—not to rank indiv
 - Workspace listing and creation with request validation.
 - Workspace repository listing.
 - Workspace analytics overview endpoint.
+- Paginated, searchable pull-request and issue endpoints.
 - GitHub webhook signature verification using HMAC SHA-256.
 - Idempotent webhook delivery persistence using GitHub delivery IDs.
+- Projection of pull-request, issue, and submitted-review webhook events into normalized records.
 
 ### Data and infrastructure
-- Prisma schema for users, workspaces, memberships, connected repositories, pull requests, reviews, issues, and webhook events.
+- Prisma schema and initial PostgreSQL migration for users, workspaces, memberships, connected repositories, pull requests, reviews, issues, and webhook events.
+- Repeatable seed script for a synthetic demo workspace, repository, pull requests, reviews, and issues.
 - PostgreSQL and Redis services defined in Docker Compose.
 - GitHub Actions workflow for TypeScript checks and production builds.
 
@@ -113,6 +116,13 @@ Start PostgreSQL and Redis:
 docker compose up -d
 ```
 
+Apply the database schema and load the demo workspace:
+
+```bash
+npm run db:migrate
+npm run db:seed
+```
+
 Run the API and web app in separate terminals:
 
 ```bash
@@ -123,7 +133,7 @@ npm run dev:web
 - Web: http://localhost:5173
 - API health: http://localhost:3001/api/health
 
-See [Local Development](docs/LOCAL_DEVELOPMENT.md) for details. Database migrations must be generated and applied as part of the remaining setup; do not assume the database is ready just because the containers start.
+See [Local Development](docs/LOCAL_DEVELOPMENT.md) for details. The dashboard loads seeded workspace metrics and pull requests from the API. Seed records are synthetic and are not presented as real GitHub activity.
 
 ## API overview
 
@@ -135,6 +145,8 @@ Base URL: `http://localhost:3001/api`
 | GET | `/workspaces` | List workspaces |
 | POST | `/workspaces` | Create workspace |
 | GET | `/workspaces/:id/repositories` | List workspace repositories |
+| GET | `/workspaces/:id/pull-requests` | Paginated workspace pull requests |
+| GET | `/workspaces/:id/issues` | Paginated workspace issues |
 | GET | `/workspaces/:id/analytics/overview` | Aggregated engineering metrics |
 | POST | `/webhooks/github` | Verify and persist GitHub deliveries |
 
@@ -142,11 +154,10 @@ See [API documentation](docs/API.md) for request behavior and known limitations.
 
 ## Roadmap
 
-1. Complete local database setup, migrations, seed data, and repeatable tests.
-2. Add GitHub App/OAuth connection and repository synchronization.
-3. Project verified webhook events into normalized PR, review, and issue records.
-4. Connect the dashboard to live API data and add loading/error/empty states.
-5. Add authentication, workspace authorization, background jobs, and deployment.
+1. Add automated API/webhook tests and improve dashboard loading, error, and empty states.
+2. Add GitHub App/OAuth connection and repository installation/synchronization.
+3. Add authentication and workspace-level authorization.
+4. Add background job processing, deployment, and end-to-end verification.
 
 Progress and implementation boundaries are tracked in [ROADMAP.md](docs/ROADMAP.md).
 
