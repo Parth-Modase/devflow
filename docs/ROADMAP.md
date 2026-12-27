@@ -1,56 +1,59 @@
 # DevFlow MVP Roadmap
 
+This roadmap distinguishes implemented repository code from work that still needs local or end-to-end verification.
+
 ## Phase 0 — Foundation
+- [x] Establish the npm-workspaces monorepo.
+- [x] Add React web and NestJS API applications.
+- [x] Configure TypeScript projects and Node version.
+- [x] Add Docker Compose services for PostgreSQL and Redis.
+- [x] Add environment-variable template and local setup documentation.
 
-- [ ] Confirm architecture and MVP boundaries.
-- [x] Establish the monorepo and package manager.
-- [x] Add frontend and backend applications.
-- [x] Configure TypeScript projects.
-- [ ] Add Docker Compose for local infrastructure.
-
-## Phase 1 — Backend foundation
-
+## Phase 1 — Backend and data foundation
 - [x] Create the NestJS API and health endpoint.
-- [x] Define the initial PostgreSQL schema with Prisma; migration still needs to be generated and run locally.
-- [x] Define users, workspaces, memberships, and repository entities.
-- [x] Add request validation for workspace creation.
-- [ ] Add automated tests for core services.
+- [x] Define the initial Prisma data model.
+- [x] Add workspace listing and creation endpoints with input validation.
+- [x] Add workspace repository listing endpoint.
+- [x] Add workspace analytics overview endpoint.
+- [ ] Generate and apply the first database migration in a local environment.
+- [ ] Add development seed data and verify database operations.
+- [ ] Add automated unit and integration tests.
 
 ## Phase 2 — GitHub integration
-
-- [ ] Define the GitHub connection and permission model.
-- [ ] Fetch repository metadata, pull requests, issues, and reviews.
-- [x] Implement HMAC webhook signature verification and delivery persistence.
-- [x] Make webhook delivery persistence idempotent using GitHub delivery IDs.
-- [ ] Persist normalized GitHub activity.
+- [x] Verify GitHub webhook signatures using the raw request body.
+- [x] Persist webhook deliveries idempotently by delivery ID.
+- [ ] Implement GitHub App/OAuth installation and secure token storage.
+- [ ] Synchronize repository metadata, pull requests, issues, and reviews.
+- [ ] Project supported webhook events into normalized database records.
+- [ ] Add retry-safe event processing and delivery observability.
 
 ## Phase 3 — Workflow processing and analytics
-
-- [ ] Introduce Redis and BullMQ for background jobs.
-- [ ] Identify stale pull requests and pending reviews.
-- [ ] Calculate PR cycle time and review turnaround.
-- [ ] Add scheduled synchronization and retry handling.
+- [x] Implement initial database-backed analytics queries.
+- [ ] Wire Redis and BullMQ into the API.
+- [ ] Add background processing and scheduled repository synchronization.
+- [ ] Detect stale pull requests and pending reviews from synchronized data.
+- [ ] Validate cycle-time and review-turnaround calculations against real data.
 
 ## Phase 4 — Frontend
-
-- [ ] Build authentication and workspace flows.
-- [x] Build the initial engineering overview dashboard with sample data.
-- [ ] Build pull-request and issue views.
-- [x] Add pull-request status filters and client-side search.
+- [x] Build the initial engineering overview dashboard.
+- [x] Add client-side pull-request search and status filters.
+- [ ] Connect dashboard metrics and lists to live API endpoints.
+- [ ] Add repository, pull-request, issue, and team views.
 - [ ] Add loading, empty, and error states.
+- [ ] Add workspace creation and repository connection flows.
 
-## Phase 5 — Quality and delivery
-
-- [ ] Add unit and integration test coverage.
-- [ ] Add CI checks with GitHub Actions.
-- [ ] Add structured logging and operational documentation.
-- [ ] Document setup, architecture, and API behavior.
-- [ ] Deploy the MVP and verify the production workflow.
+## Phase 5 — Quality, security, and delivery
+- [x] Add GitHub Actions typecheck and build workflow.
+- [ ] Add automated test coverage for critical business logic.
+- [ ] Implement authentication and workspace-level authorization.
+- [ ] Add pagination, rate limiting, structured logs, and operational checks.
+- [ ] Run local end-to-end verification and document reproducible results.
+- [ ] Deploy a public demo and verify the production workflow.
 
 ## Engineering guardrails
-
 - Keep GitHub credentials server-side; never expose tokens to the browser.
 - Request only the GitHub permissions required by each feature.
 - Verify webhook signatures before processing events.
-- Make event handlers safe to retry.
-- Do not present workflow metrics as productivity or individual performance scores without context.
+- Make event handlers safe to retry and deduplicate deliveries.
+- Do not present workflow metrics as individual productivity scores.
+- Do not describe the MVP as production-ready until authentication, authorization, tests, and deployment checks are complete.
