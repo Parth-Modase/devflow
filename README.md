@@ -25,7 +25,9 @@ The goal is to surface workflow bottlenecks and team context—not to rank indiv
 - React + TypeScript dashboard scaffold.
 - Engineering overview with metric cards, pull-request activity, and team activity panels.
 - Client-side pull-request search and status filters.
-- API-backed workspace metrics and pull-request list, with an explicit demo fallback when the API is unavailable.
+- API-backed workspace metrics, pull-request list, issues, and connected repositories.
+- Dedicated dashboard views for overview, pull requests, issues, and repositories.
+- Explicit demo fallback for pull-request previews when the API is unavailable; metrics are not presented as live until the API responds.
 
 ### API
 - NestJS API with a global `/api` prefix.
