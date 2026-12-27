@@ -24,7 +24,7 @@ This roadmap distinguishes implemented repository code from work that still need
 - [x] Persist webhook deliveries idempotently by delivery ID.
 - [ ] Implement GitHub App/OAuth installation and secure token storage.
 - [ ] Synchronize repository metadata, pull requests, issues, and reviews.
-- [ ] Project supported webhook events into normalized database records.
+- [x] Project pull-request, issue, and submitted-review webhook events into normalized database records.
 - [ ] Add retry-safe event processing and delivery observability.
 
 ## Phase 3 — Workflow processing and analytics
