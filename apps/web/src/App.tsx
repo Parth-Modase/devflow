@@ -33,8 +33,8 @@ const API_BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:3001/api';
 
 function App() {
   const [pullRequests, setPullRequests] = useState<Array<{ id: string; title: string; repo: string; author: string; name: string; age: string; status: string; tone: string; reviewers: string[] }>>(samplePullRequests);
-  const [metrics, setMetrics] = useState<{ openPullRequests: number; awaitingReview: number; mergedThisWeek: number; averageTimeToMergeHours: number | null; connectedRepositories: number }>({ openPullRequests: 24, awaitingReview: 8, mergedThisWeek: 18, averageTimeToMergeHours: 43.2, connectedRepositories: 0 });
-  const [apiStatus, setApiStatus] = useState('Demo preview · API not connected');
+  const [metrics, setMetrics] = useState<{ openPullRequests: number; awaitingReview: number; mergedThisWeek: number; averageTimeToMergeHours: number | null; connectedRepositories: number }>({ openPullRequests: 0, awaitingReview: 0, mergedThisWeek: 0, averageTimeToMergeHours: null, connectedRepositories: 0 });
+  const [apiStatus, setApiStatus] = useState('Connecting to API…');
   const [activeFilter, setActiveFilter] = useState('All')
   const [searchQuery, setSearchQuery] = useState('')
   useEffect(() => {
