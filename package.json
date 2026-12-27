@@ -19,6 +19,7 @@
     "db:generate": "npm run db:generate --workspace @devflow/api",
     "db:migrate": "npm run db:migrate --workspace @devflow/api",
     "postinstall": "prisma generate --schema=apps/api/prisma/schema.prisma",
-    "db:seed": "node apps/api/prisma/seed.js"
+    "db:seed": "node apps/api/prisma/seed.js",
+    "test:smoke": "node scripts/api-smoke-test.cjs"
   }
 }
