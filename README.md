@@ -26,7 +26,8 @@ The goal is to surface workflow bottlenecks and team context—not to rank indiv
 - Engineering overview with metric cards, pull-request activity, and team activity panels.
 - Client-side pull-request search and status filters.
 - API-backed workspace metrics, pull-request list, issues, and connected repositories.
-- Dedicated dashboard views for overview, pull requests, issues, and repositories.
+- Dedicated dashboard views for overview, pull requests, issues, repositories, and workspace activity.
+- Workspace activity feed backed by persisted GitHub webhook deliveries.
 - Explicit demo fallback for pull-request previews when the API is unavailable; metrics are not presented as live until the API responds.
 
 ### API
