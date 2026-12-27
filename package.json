@@ -18,6 +18,7 @@
     "typecheck": "npm run typecheck --workspace @devflow/web && npm run typecheck --workspace @devflow/api",
     "db:generate": "npm run db:generate --workspace @devflow/api",
     "db:migrate": "npm run db:migrate --workspace @devflow/api",
-    "postinstall": "prisma generate --schema=apps/api/prisma/schema.prisma"
+    "postinstall": "prisma generate --schema=apps/api/prisma/schema.prisma",
+    "db:seed": "node apps/api/prisma/seed.js"
   }
 }
