@@ -46,7 +46,7 @@ function App() {
   return <div className="app-shell">
     <aside className="sidebar">
       <div className="brand"><div className="brand-mark"><GitBranch size={19}/></div><span>devflow</span><span className="brand-beta">BETA</span></div>
-      <div className="workspace-switch"><div className="workspace-avatar">A</div><div><strong>Acme Engineering</strong><small>Free workspace</small></div><MoreHorizontal size={18}/></div>
+      <div className="workspace-switch"><div className="workspace-avatar">A</div><div><strong>Acme Engineering</strong><small>Demo workspace</small></div><MoreHorizontal size={18}/></div>
       <div className="nav-label">WORKSPACE</div>
       <nav>
         <a className="nav-item active"><LayoutDashboard size={17}/> Overview</a>
@@ -57,12 +57,12 @@ function App() {
       </nav>
       <div className="nav-label insights-label">INSIGHTS</div>
       <nav><a className="nav-item"><Activity size={17}/> Analytics</a><a className="nav-item"><Clock3 size={17}/> Cycle time</a></nav>
-      <div className="sidebar-bottom"><div className="sync-card"><div className="sync-icon"><ShieldCheck size={17}/></div><strong>All systems operational</strong><p>Your workspace is running smoothly.</p></div><a className="nav-item"><Settings2 size={17}/> Settings</a><div className="profile"><div className="profile-avatar">PM</div><div><strong>Parth Modase</strong><small>Workspace admin</small></div><MoreHorizontal size={18}/></div></div>
+      <div className="sidebar-bottom"><div className="sync-card"><div className="sync-icon"><ShieldCheck size={17}/></div><strong>Demo environment</strong><p>Sample data · GitHub not connected</p></div><a className="nav-item"><Settings2 size={17}/> Settings</a><div className="profile"><div className="profile-avatar">PM</div><div><strong>Parth Modase</strong><small>Workspace admin</small></div><MoreHorizontal size={18}/></div></div>
     </aside>
     <main className="main-content">
       <header className="topbar"><div className="breadcrumbs">Workspace <span>/</span> <strong>Overview</strong></div><div className="top-actions"><label className="search-box"><Search size={15}/><input aria-label="Search pull requests" placeholder="Search pull requests..." value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} /></label><button className="icon-button" aria-label="Notifications"><Bell size={18}/><i/></button><div className="top-avatar">PM</div></div></header>
       <div className="page-wrap">
-        <section className="welcome-row"><div><div className="eyebrow">WEDNESDAY, DECEMBER 16, 2026</div><h1>Engineering overview<span>.</span></h1><p>Here's what's happening across your engineering workspace.</p></div><button className="primary-button"><Plus size={16}/> Connect repository</button></section>
+        <section className="welcome-row"><div><div className="eyebrow">{new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).toUpperCase()}</div><h1>Engineering overview<span>.</span></h1><p>Here's what's happening across your engineering workspace.</p></div><button className="primary-button"><Plus size={16}/> Connect repository</button></section>
         <section className="metrics-grid">
           <Metric label="Open pull requests" value="24" change="12.5%" icon={GitPullRequest}/>
           <Metric label="Awaiting review" value="08" change="2.4%" icon={Clock3} positive={false}/>
