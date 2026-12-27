@@ -33,7 +33,18 @@ docker compose up -d
 
 This starts PostgreSQL on port 5432 and Redis on port 6379.
 
-## 4. Start the API
+## 4. Apply the database migration and seed demo data
+
+In PowerShell:
+
+```powershell
+npm run db:migrate
+npm run db:seed
+```
+
+The seed command creates a clearly labelled demo workspace, repository, pull requests, reviews, and issues. It is safe to run repeatedly and does not create real GitHub data.
+
+## 5. Start the API
 
 In the first terminal:
 
@@ -43,7 +54,7 @@ npm run dev:api
 
 The health endpoint is available at http://localhost:3001/api/health.
 
-## 5. Start the web application
+## 6. Start the web application
 
 In a second terminal:
 
@@ -53,7 +64,7 @@ npm run dev:web
 
 Open http://localhost:5173.
 
-## 6. Type-check and build
+## 7. Type-check and build
 
 From the repository root:
 
@@ -64,7 +75,7 @@ npm run build
 
 ## Current setup limitations
 
-- The dashboard currently uses illustrative sample data and is not connected to GitHub.
+- The dashboard reads workspace analytics and pull requests from the API. The seed dataset is synthetic demo data; live GitHub data requires a configured GitHub App/webhook and a connected repository.
 - PostgreSQL and Redis containers are provisioned, but Redis-backed background jobs are not implemented.
-- The Prisma schema exists, but the initial migration and local database verification still need to be completed.
+- Apply migrations and seed the database before launching the dashboard.
 - Authentication and workspace authorization are not implemented. Do not expose this development API publicly.
