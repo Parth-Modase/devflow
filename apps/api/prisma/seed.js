@@ -1,4 +1,13 @@
+const path = require('node:path');
 const { PrismaClient } = require('@prisma/client');
+
+// Prisma CLI loads .env automatically; this script runs directly with Node.
+// Load the repository-root .env for local use while allowing CI-provided env vars.
+try {
+  process.loadEnvFile(path.resolve(__dirname, '../../../.env'));
+} catch (error) {
+  if (error.code !== 'ENOENT') throw error;
+}
 
 const prisma = new PrismaClient();
 const daysAgo = (days) => new Date(Date.now() - days * 24 * 60 * 60 * 1000);
