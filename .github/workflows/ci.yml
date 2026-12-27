@@ -56,11 +56,5 @@ jobs:
             sleep 2
           done
           test -s /tmp/devflow-health.json || (cat /tmp/devflow-api.log && exit 1)
-      - name: Verify seeded API endpoints
-        run: |
-          curl --silent --show-error --fail http://localhost:3001/api/workspaces > /tmp/devflow-workspaces.json
-          WORKSPACE_ID=$(node -e "const x=require('/tmp/devflow-workspaces.json'); if (!x.length) process.exit(1); process.stdout.write(x[0].id)")
-          curl --silent --show-error --fail "http://localhost:3001/api/workspaces/$WORKSPACE_ID/analytics/overview" > /tmp/devflow-analytics.json
-          curl --silent --show-error --fail "http://localhost:3001/api/workspaces/$WORKSPACE_ID/pull-requests?limit=20" > /tmp/devflow-prs.json
-          curl --silent --show-error --fail "http://localhost:3001/api/workspaces/$WORKSPACE_ID/issues?limit=20" > /tmp/devflow-issues.json
-          node -e "const a=require('/tmp/devflow-analytics.json'); const p=require('/tmp/devflow-prs.json'); const i=require('/tmp/devflow-issues.json'); if (a.connectedRepositories !== 1 || p.pagination.total < 1 || i.pagination.total < 1) process.exit(1); console.log('API smoke checks passed:', {repositories:a.connectedRepositories, pullRequests:p.pagination.total, issues:i.pagination.total})"
+      - name: Verify API, pagination, and GitHub webhook behavior
+        run: npm run test:smoke
