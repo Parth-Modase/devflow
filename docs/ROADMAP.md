@@ -15,9 +15,10 @@ This roadmap distinguishes implemented repository code from work that still need
 - [x] Add workspace listing and creation endpoints with input validation.
 - [x] Add workspace repository listing endpoint.
 - [x] Add workspace analytics overview endpoint.
-- [ ] Generate and apply the first database migration in a local environment.
-- [ ] Add development seed data and verify database operations.
-- [ ] Add automated unit and integration tests.
+- [x] Generate and apply the first database migration in CI against PostgreSQL.
+- [x] Add repeatable development seed data and verify database operations in CI.
+- [x] Add API smoke coverage for core reads, pagination validation, webhook signature rejection, projection, and duplicate delivery handling.
+- [ ] Add isolated unit tests and broader integration coverage.
 
 ## Phase 2 — GitHub integration
 - [x] Verify GitHub webhook signatures using the raw request body.
@@ -37,9 +38,9 @@ This roadmap distinguishes implemented repository code from work that still need
 ## Phase 4 — Frontend
 - [x] Build the initial engineering overview dashboard.
 - [x] Add client-side pull-request search and status filters.
-- [ ] Connect dashboard metrics and lists to live API endpoints.
-- [ ] Add repository, pull-request, issue, and team views.
-- [ ] Add loading, empty, and error states.
+- [x] Connect dashboard metrics and pull-request list to live API endpoints.
+- [ ] Add dedicated repository, issue, and team views.
+- [ ] Improve loading, empty, and error states.
 - [ ] Add workspace creation and repository connection flows.
 
 ## Phase 5 — Quality, security, and delivery
@@ -47,7 +48,7 @@ This roadmap distinguishes implemented repository code from work that still need
 - [ ] Add automated test coverage for critical business logic.
 - [ ] Implement authentication and workspace-level authorization.
 - [ ] Add pagination, rate limiting, structured logs, and operational checks.
-- [ ] Run local end-to-end verification and document reproducible results.
+- [ ] Run local Windows/Docker/browser end-to-end verification and document reproducible results.
 - [ ] Deploy a public demo and verify the production workflow.
 
 ## Engineering guardrails
