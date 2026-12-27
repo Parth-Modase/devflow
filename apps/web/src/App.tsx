@@ -41,6 +41,11 @@ function App() {
   const [repositories, setRepositories] = useState<ApiRepository[]>([]);
   const [activity, setActivity] = useState<{ initials: string; color: string; text: string; target: string; time: string }[]>([]);
   const [activeView, setActiveView] = useState('overview');
+  const [showWorkspaceForm, setShowWorkspaceForm] = useState(false);
+  const [workspaceName, setWorkspaceName] = useState('');
+  const [workspaceSlug, setWorkspaceSlug] = useState('');
+  const [workspaceError, setWorkspaceError] = useState('');
+  const [workspaceSaving, setWorkspaceSaving] = useState(false);
   const [activeFilter, setActiveFilter] = useState('All')
   const [searchQuery, setSearchQuery] = useState('')
   useEffect(() => {
@@ -84,6 +89,23 @@ function App() {
     void loadWorkspace();
     return () => { cancelled = true; };
   }, []);
+  async function createWorkspace(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setWorkspaceSaving(true);
+    setWorkspaceError('');
+    try {
+      const response = await fetch(`${API_BASE}/workspaces`, {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ name: workspaceName.trim(), slug: workspaceSlug.trim() }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message ?? 'Could not create workspace');
+      window.location.reload();
+    } catch (error) {
+      setWorkspaceError(error instanceof Error ? error.message : 'Could not create workspace');
+    } finally { setWorkspaceSaving(false); }
+  }
+
   const filteredPullRequests = useMemo(() => {
     return pullRequests.filter((pr) => {
       const matchesFilter =
@@ -120,7 +142,7 @@ function App() {
     <main className="main-content">
       <header className="topbar"><div className="breadcrumbs">Workspace <span>/</span> <strong>Overview</strong></div><div className="top-actions"><label className="search-box"><Search size={15}/><input aria-label="Search pull requests" placeholder="Search pull requests..." value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} /></label><button className="icon-button" aria-label="Notifications"><Bell size={18}/><i/></button><div className="top-avatar">PM</div></div></header>
       <div className="page-wrap">
-        <section className="welcome-row"><div><div className="eyebrow">{new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).toUpperCase()}</div><h1>Engineering overview<span>.</span></h1><p>Here's what's happening across your engineering workspace.</p></div><button className="primary-button"><Plus size={16}/> Connect repository</button></section>
+        <section className="welcome-row"><div><div className="eyebrow">{new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).toUpperCase()}</div><h1>Engineering overview<span>.</span></h1><p>Here's what's happening across your engineering workspace.</p></div><button className="primary-button" onClick={() => setShowWorkspaceForm(true)}><Plus size={16}/> Create workspace</button></section>
         <div className="view-tabs">{[{id:'overview',label:'Overview'},{id:'pull-requests',label:'Pull requests'},{id:'issues',label:'Issues'},{id:'repositories',label:'Repositories'},{id:'activity',label:'Activity'}].map((view) => <button key={view.id} className={activeView === view.id ? 'view-tab selected' : 'view-tab'} onClick={() => setActiveView(view.id)}>{view.label}</button>)}</div>
         {activeView === 'overview' ? <>
         <section className="metrics-grid">
@@ -135,7 +157,8 @@ function App() {
         </section>
         <section className="bottom-note"><div className="note-icon"><Github size={18}/></div><div><strong>Bring your repositories into DevFlow</strong><p>Connect GitHub to turn pull requests, reviews, and issues into actionable engineering insights.</p></div><button className="secondary-button">Connect GitHub <ArrowUpRight size={14}/></button></section>
         </> : activeView === 'pull-requests' ? <section className="panel data-panel"><div className="panel-heading"><div><h2>Pull requests</h2><p>Latest pull requests across your workspace.</p></div><span className="data-count">{pullRequests.length} records</span></div>{pullRequests.map((pr) => <a className="data-row" href={pr.url || '#'} target={pr.url ? '_blank' : undefined} rel={pr.url ? 'noreferrer' : undefined} key={pr.id}><div className="pr-icon"><GitPullRequest size={17}/></div><div className="data-main"><strong>{pr.title}</strong><small>{pr.id} · {pr.repo} · {pr.name}</small></div><span className={'status-pill ' + pr.tone}>{pr.status}</span></a>)}</section> : activeView === 'issues' ? <section className="panel data-panel"><div className="panel-heading"><div><h2>Issues</h2><p>Track open and closed work items from connected repositories.</p></div><span className="data-count">{issues.length} records</span></div>{issues.length ? issues.map((issue) => <a className="data-row" href={issue.url} target="_blank" rel="noreferrer" key={issue.id}><div className="pr-icon"><CircleDot size={17}/></div><div className="data-main"><strong>{issue.title}</strong><small>#{issue.number} · {issue.repository.fullName} · {issue.authorLogin}</small></div><span className={'status-pill ' + (issue.state === 'OPEN' ? 'amber' : 'green')}>{issue.state === 'OPEN' ? 'Open' : 'Closed'}</span></a>) : <p className="empty-state">No issues are available yet. Connect a repository or seed the demo workspace.</p>}</section> : activeView === 'repositories' ? <section className="panel data-panel"><div className="panel-heading"><div><h2>Repositories</h2><p>Repositories connected to this workspace.</p></div><span className="data-count">{repositories.length} connected</span></div>{repositories.length ? repositories.map((repository) => <a className="data-row" href={repository.url} target="_blank" rel="noreferrer" key={repository.id}><div className="pr-icon"><GitBranch size={17}/></div><div className="data-main"><strong>{repository.fullName}</strong><small>Default branch: {repository.defaultBranch}</small></div><span className="status-pill green">Connected</span></a>) : <p className="empty-state">No repositories are connected to this workspace yet.</p>}</section> : activeView === 'activity' ? <section className="panel data-panel"><div className="panel-heading"><div><h2>Workspace activity</h2><p>Recent events received from GitHub webhooks.</p></div><span className="data-count">{activity.length} recent events</span></div>{activity.length ? activity.map((event,i) => <div className="event-row activity-feed-row" key={i}><div className={'event-avatar ' + event.color}>{event.initials}</div><div className="event-copy"><p>{event.text} <strong>{event.target}</strong></p><span>{event.time}</span></div></div>) : <p className="empty-state">No GitHub activity has been received yet. Configure a webhook for a connected repository.</p>}</section>}
-        <footer>DevFlow <span>·</span> Engineering, in sync. <span className="footer-right">{apiStatus}</span></footer>
+        {showWorkspaceForm && <div className="modal-backdrop" role="presentation" onClick={() => setShowWorkspaceForm(false)}><form className="workspace-modal" onSubmit={createWorkspace} onClick={(event) => event.stopPropagation()}><div className="panel-heading"><div><h2>Create a workspace</h2><p>Start a separate space for a team or project.</p></div><button type="button" className="text-button" onClick={() => setShowWorkspaceForm(false)}>Close</button></div><label className="form-field">Workspace name<input required minLength={2} maxLength={60} value={workspaceName} onChange={(event) => { const value = event.target.value; setWorkspaceName(value); setWorkspaceSlug(value.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')); }} placeholder="Engineering team"/></label><label className="form-field">Workspace slug<input required minLength={2} maxLength={40} pattern="[a-z0-9]+(?:-[a-z0-9]+)*" value={workspaceSlug} onChange={(event) => setWorkspaceSlug(event.target.value)} placeholder="engineering-team"/></label>{workspaceError && <p className="form-error">{workspaceError}</p>}<button className="primary-button" type="submit" disabled={workspaceSaving}>{workspaceSaving ? 'Creating…' : 'Create workspace'}</button></form></div>}
+      <footer>DevFlow <span>·</span> Engineering, in sync. <span className="footer-right">{apiStatus}</span></footer>
       </div>
     </main>
   </div>
