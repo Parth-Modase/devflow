@@ -23,6 +23,8 @@ function Metric({ label, value, change, icon: Icon, positive = true }: { label: 
   </article>
 }
 
+type ApiIssue = { id: string; number: number; title: string; state: 'OPEN' | 'CLOSED'; authorLogin: string; url: string; repository: { fullName: string }; updatedAt: string };
+type ApiRepository = { id: string; fullName: string; defaultBranch: string; url: string; createdAt: string };
 type ApiPullRequest = {
   id: string; number: number; title: string; state: 'OPEN' | 'CLOSED' | 'MERGED';
   authorLogin: string; url: string; isDraft: boolean; updatedAt: string;
@@ -35,6 +37,9 @@ function App() {
   const [pullRequests, setPullRequests] = useState<Array<{ id: string; title: string; repo: string; author: string; name: string; age: string; status: string; tone: string; reviewers: string[] }>>(samplePullRequests);
   const [metrics, setMetrics] = useState<{ openPullRequests: number; awaitingReview: number; mergedThisWeek: number; averageTimeToMergeHours: number | null; connectedRepositories: number }>({ openPullRequests: 0, awaitingReview: 0, mergedThisWeek: 0, averageTimeToMergeHours: null, connectedRepositories: 0 });
   const [apiStatus, setApiStatus] = useState('Connecting to API…');
+  const [issues, setIssues] = useState<ApiIssue[]>([]);
+  const [repositories, setRepositories] = useState<ApiRepository[]>([]);
+  const [activeView, setActiveView] = useState('overview');
   const [activeFilter, setActiveFilter] = useState('All')
   const [searchQuery, setSearchQuery] = useState('')
   useEffect(() => {
@@ -49,10 +54,14 @@ function App() {
         const responses = await Promise.all([
           fetch(`${API_BASE}/workspaces/${workspaceId}/analytics/overview`),
           fetch(`${API_BASE}/workspaces/${workspaceId}/pull-requests?limit=20`),
+          fetch(`${API_BASE}/workspaces/${workspaceId}/issues?limit=50`),
+          fetch(`${API_BASE}/workspaces/${workspaceId}/repositories`),
         ]);
-        if (!responses[0].ok || !responses[1].ok) throw new Error('Could not load workspace data');
+        if (responses.some((response) => !response.ok)) throw new Error('Could not load workspace data');
         const analytics = await responses[0].json();
         const prResult = await responses[1].json();
+        const issueResult = await responses[2].json();
+        const repositoryResult = await responses[3].json();
         if (cancelled) return;
         setMetrics(analytics);
         const mapped = (prResult.data as ApiPullRequest[]).map((pr) => {
@@ -63,6 +72,8 @@ function App() {
           return { id: `#${pr.number}`, title: pr.title, repo: pr.repository.fullName, author: pr.authorLogin.slice(0, 2).toUpperCase(), name: pr.authorLogin, age, status, tone: status === 'Approved' || status === 'Merged' ? 'green' : status === 'Changes requested' ? 'rose' : status === 'Draft' ? 'slate' : 'amber', reviewers: (pr.reviews ?? []).slice(0, 2).map((review) => review.reviewerLogin.slice(0, 2).toUpperCase()) };
         });
         setPullRequests(mapped);
+        setIssues(issueResult.data as ApiIssue[]);
+        setRepositories(repositoryResult as ApiRepository[]);
         setApiStatus(`Live API · ${workspaces[0].name}`);
       } catch { if (!cancelled) setApiStatus('Demo preview · Start API and seed database for live data'); }
     }
@@ -106,6 +117,8 @@ function App() {
       <header className="topbar"><div className="breadcrumbs">Workspace <span>/</span> <strong>Overview</strong></div><div className="top-actions"><label className="search-box"><Search size={15}/><input aria-label="Search pull requests" placeholder="Search pull requests..." value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} /></label><button className="icon-button" aria-label="Notifications"><Bell size={18}/><i/></button><div className="top-avatar">PM</div></div></header>
       <div className="page-wrap">
         <section className="welcome-row"><div><div className="eyebrow">{new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).toUpperCase()}</div><h1>Engineering overview<span>.</span></h1><p>Here's what's happening across your engineering workspace.</p></div><button className="primary-button"><Plus size={16}/> Connect repository</button></section>
+        <div className="view-tabs">{[{id:'overview',label:'Overview'},{id:'pull-requests',label:'Pull requests'},{id:'issues',label:'Issues'},{id:'repositories',label:'Repositories'}].map((view) => <button key={view.id} className={activeView === view.id ? 'view-tab selected' : 'view-tab'} onClick={() => setActiveView(view.id)}>{view.label}</button>)}</div>
+        {activeView === 'overview' ? <>
         <section className="metrics-grid">
           <Metric label="Open pull requests" value={String(metrics.openPullRequests)} change={apiStatus.startsWith('Live API') ? 'Live count' : 'Waiting for API'} icon={GitPullRequest}/>
           <Metric label="Awaiting review" value={String(metrics.awaitingReview)} change={apiStatus.startsWith('Live API') ? 'Live count' : 'Waiting for API'} icon={Clock3} positive={false}/>
@@ -117,6 +130,7 @@ function App() {
           <article className="panel activity-panel"><div className="panel-heading"><div><h2>Team activity</h2><p>Latest updates from your repositories.</p></div><button className="more-button" aria-label="More activity options"><MoreHorizontal size={18}/></button></div><div className="activity-list">{events.map((event,i)=><div className="event-row" key={i}><div className={'event-avatar ' + event.color}>{event.initials}</div><div className="event-copy"><p>{event.text} <strong>{event.target}</strong></p><span>{event.time}</span></div></div>)}</div><button className="activity-link">View activity log <ArrowUpRight size={14}/></button></article>
         </section>
         <section className="bottom-note"><div className="note-icon"><Github size={18}/></div><div><strong>Bring your repositories into DevFlow</strong><p>Connect GitHub to turn pull requests, reviews, and issues into actionable engineering insights.</p></div><button className="secondary-button">Connect GitHub <ArrowUpRight size={14}/></button></section>
+        </> : activeView === 'pull-requests' ? <section className="panel data-panel"><div className="panel-heading"><div><h2>Pull requests</h2><p>Latest pull requests across your workspace.</p></div><span className="data-count">{pullRequests.length} records</span></div>{pullRequests.map((pr) => <a className="data-row" href="#" key={pr.id} onClick={(event) => event.preventDefault()}><div className="pr-icon"><GitPullRequest size={17}/></div><div className="data-main"><strong>{pr.title}</strong><small>{pr.id} · {pr.repo} · {pr.name}</small></div><span className={'status-pill ' + pr.tone}>{pr.status}</span></a>)}</section> : activeView === 'issues' ? <section className="panel data-panel"><div className="panel-heading"><div><h2>Issues</h2><p>Track open and closed work items from connected repositories.</p></div><span className="data-count">{issues.length} records</span></div>{issues.length ? issues.map((issue) => <a className="data-row" href={issue.url} target="_blank" rel="noreferrer" key={issue.id}><div className="pr-icon"><CircleDot size={17}/></div><div className="data-main"><strong>{issue.title}</strong><small>#{issue.number} · {issue.repository.fullName} · {issue.authorLogin}</small></div><span className={'status-pill ' + (issue.state === 'OPEN' ? 'amber' : 'green')}>{issue.state === 'OPEN' ? 'Open' : 'Closed'}</span></a>) : <p className="empty-state">No issues are available yet. Connect a repository or seed the demo workspace.</p>}</section> : <section className="panel data-panel"><div className="panel-heading"><div><h2>Repositories</h2><p>Repositories connected to this workspace.</p></div><span className="data-count">{repositories.length} connected</span></div>{repositories.length ? repositories.map((repository) => <a className="data-row" href={repository.url} target="_blank" rel="noreferrer" key={repository.id}><div className="pr-icon"><GitBranch size={17}/></div><div className="data-main"><strong>{repository.fullName}</strong><small>Default branch: {repository.defaultBranch}</small></div><span className="status-pill green">Connected</span></a>) : <p className="empty-state">No repositories are connected to this workspace yet.</p>}</section>}
         <footer>DevFlow <span>·</span> Engineering, in sync. <span className="footer-right">{apiStatus}</span></footer>
       </div>
     </main>
