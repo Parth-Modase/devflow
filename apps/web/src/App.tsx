@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Activity, ArrowDownRight, ArrowUpRight, Bell, GitBranch, GitPullRequest, Github, LayoutDashboard, Search, Settings2, ShieldCheck, Users, CircleDot, Clock3, CheckCircle2, MoreHorizontal, Plus } from 'lucide-react'
 
-const pullRequests = [
+const samplePullRequests = [
   { id: '#248', title: 'Add webhook retry handling for GitHub events', repo: 'devflow/api', author: 'AM', name: 'Alex Morgan', age: '2h ago', status: 'Review needed', tone: 'amber', reviewers: ['AM', 'SK'] },
   { id: '#246', title: 'Refactor workspace membership permissions', repo: 'devflow/api', author: 'SK', name: 'Sarah Kim', age: '5h ago', status: 'Changes requested', tone: 'rose', reviewers: ['SK', 'JD'] },
   { id: '#241', title: 'Build repository activity timeline', repo: 'devflow/web', author: 'JD', name: 'Jordan Davis', age: 'Yesterday', status: 'Approved', tone: 'green', reviewers: ['JD', 'AM'] },
@@ -23,9 +23,52 @@ function Metric({ label, value, change, icon: Icon, positive = true }: { label: 
   </article>
 }
 
+type ApiPullRequest = {
+  id: string; number: number; title: string; state: 'OPEN' | 'CLOSED' | 'MERGED';
+  authorLogin: string; url: string; isDraft: boolean; updatedAt: string;
+  reviews: { state: string; reviewerLogin: string }[];
+  repository: { fullName: string };
+};
+const API_BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:3001/api';
+
 function App() {
+  const [pullRequests, setPullRequests] = useState(samplePullRequests);
+  const [metrics, setMetrics] = useState({ openPullRequests: 24, awaitingReview: 8, mergedThisWeek: 18, averageTimeToMergeHours: 43.2, connectedRepositories: 0 });
+  const [apiStatus, setApiStatus] = useState('Demo preview · API not connected');
   const [activeFilter, setActiveFilter] = useState('All')
   const [searchQuery, setSearchQuery] = useState('')
+  useEffect(() => {
+    let cancelled = false;
+    async function loadWorkspace() {
+      try {
+        const workspaceResponse = await fetch(`${API_BASE}/workspaces`);
+        if (!workspaceResponse.ok) throw new Error('Could not load workspaces');
+        const workspaces = await workspaceResponse.json();
+        if (!Array.isArray(workspaces) || workspaces.length === 0) { setApiStatus('API connected · No workspace seeded'); return; }
+        const workspaceId = workspaces[0].id;
+        const responses = await Promise.all([
+          fetch(`${API_BASE}/workspaces/${workspaceId}/analytics/overview`),
+          fetch(`${API_BASE}/workspaces/${workspaceId}/pull-requests?limit=20`),
+        ]);
+        if (!responses[0].ok || !responses[1].ok) throw new Error('Could not load workspace data');
+        const analytics = await responses[0].json();
+        const prResult = await responses[1].json();
+        if (cancelled) return;
+        setMetrics(analytics);
+        const mapped = (prResult.data as ApiPullRequest[]).map((pr) => {
+          const reviewState = pr.reviews?.[0]?.state;
+          const status = pr.isDraft ? 'Draft' : pr.state === 'MERGED' ? 'Merged' : pr.state === 'CLOSED' ? 'Closed' : reviewState === 'APPROVED' ? 'Approved' : reviewState === 'CHANGES_REQUESTED' ? 'Changes requested' : 'Review needed';
+          const hours = Math.max(0, Math.floor((Date.now() - new Date(pr.updatedAt).getTime()) / 3600000));
+          const age = hours < 24 ? `${hours}h ago` : `${Math.floor(hours / 24)}d ago`;
+          return { id: `#${pr.number}`, title: pr.title, repo: pr.repository.fullName, author: pr.authorLogin.slice(0, 2).toUpperCase(), name: pr.authorLogin, age, status, tone: status === 'Approved' || status === 'Merged' ? 'green' : status === 'Changes requested' ? 'rose' : status === 'Draft' ? 'slate' : 'amber', reviewers: (pr.reviews ?? []).slice(0, 2).map((review) => review.reviewerLogin.slice(0, 2).toUpperCase()) };
+        });
+        setPullRequests(mapped);
+        setApiStatus(`Live API · ${workspaces[0].name}`);
+      } catch { if (!cancelled) setApiStatus('Demo preview · Start API and seed database for live data'); }
+    }
+    void loadWorkspace();
+    return () => { cancelled = true; };
+  }, []);
   const filteredPullRequests = useMemo(() => {
     return pullRequests.filter((pr) => {
       const matchesFilter =
@@ -46,7 +89,7 @@ function App() {
   return <div className="app-shell">
     <aside className="sidebar">
       <div className="brand"><div className="brand-mark"><GitBranch size={19}/></div><span>devflow</span><span className="brand-beta">BETA</span></div>
-      <div className="workspace-switch"><div className="workspace-avatar">A</div><div><strong>Acme Engineering</strong><small>Demo workspace</small></div><MoreHorizontal size={18}/></div>
+      <div className="workspace-switch"><div className="workspace-avatar">A</div><div><strong>DevFlow workspace</strong><small>{apiStatus}</small></div><MoreHorizontal size={18}/></div>
       <div className="nav-label">WORKSPACE</div>
       <nav>
         <a className="nav-item active"><LayoutDashboard size={17}/> Overview</a>
@@ -57,24 +100,24 @@ function App() {
       </nav>
       <div className="nav-label insights-label">INSIGHTS</div>
       <nav><a className="nav-item"><Activity size={17}/> Analytics</a><a className="nav-item"><Clock3 size={17}/> Cycle time</a></nav>
-      <div className="sidebar-bottom"><div className="sync-card"><div className="sync-icon"><ShieldCheck size={17}/></div><strong>Demo environment</strong><p>Sample data · GitHub not connected</p></div><a className="nav-item"><Settings2 size={17}/> Settings</a><div className="profile"><div className="profile-avatar">PM</div><div><strong>Parth Modase</strong><small>Workspace admin</small></div><MoreHorizontal size={18}/></div></div>
+      <div className="sidebar-bottom"><div className="sync-card"><div className="sync-icon"><ShieldCheck size={17}/></div><strong>{apiStatus.startsWith('Live API') ? 'Connected to API' : 'Demo preview'}</strong><p>{apiStatus}</p></div><a className="nav-item"><Settings2 size={17}/> Settings</a><div className="profile"><div className="profile-avatar">PM</div><div><strong>Parth Modase</strong><small>Workspace admin</small></div><MoreHorizontal size={18}/></div></div>
     </aside>
     <main className="main-content">
       <header className="topbar"><div className="breadcrumbs">Workspace <span>/</span> <strong>Overview</strong></div><div className="top-actions"><label className="search-box"><Search size={15}/><input aria-label="Search pull requests" placeholder="Search pull requests..." value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} /></label><button className="icon-button" aria-label="Notifications"><Bell size={18}/><i/></button><div className="top-avatar">PM</div></div></header>
       <div className="page-wrap">
         <section className="welcome-row"><div><div className="eyebrow">{new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).toUpperCase()}</div><h1>Engineering overview<span>.</span></h1><p>Here's what's happening across your engineering workspace.</p></div><button className="primary-button"><Plus size={16}/> Connect repository</button></section>
         <section className="metrics-grid">
-          <Metric label="Open pull requests" value="24" change="12.5%" icon={GitPullRequest}/>
-          <Metric label="Awaiting review" value="08" change="2.4%" icon={Clock3} positive={false}/>
-          <Metric label="Merged this week" value="18" change="8.2%" icon={CheckCircle2}/>
-          <Metric label="Avg. time to merge" value="1.8d" change="14.3%" icon={Activity}/>
+          <Metric label="Open pull requests" value={String(metrics.openPullRequests)} change="Live count" icon={GitPullRequest}/>
+          <Metric label="Awaiting review" value={String(metrics.awaitingReview)} change="Live count" icon={Clock3} positive={false}/>
+          <Metric label="Merged this week" value={String(metrics.mergedThisWeek)} change="Last 7 days" icon={CheckCircle2}/>
+          <Metric label="Avg. time to merge" value={metrics.averageTimeToMergeHours === null ? "—" : `${(metrics.averageTimeToMergeHours / 24).toFixed(1)}d`} change="Historical average" icon={Activity}/>
         </section>
         <section className="content-grid">
-          <article className="panel pr-panel"><div className="panel-heading"><div><h2>Pull request activity</h2><p>Keep track of what needs your team's attention.</p></div><button className="text-button">View all <ArrowUpRight size={14}/></button></div><div className="filter-row">{['All', 'Needs review', 'Approved', 'Draft'].map((filter) => <button key={filter} onClick={() => setActiveFilter(filter)} className={'filter-chip ' + (activeFilter === filter ? 'selected' : '')}>{filter}</button>)}</div><div className="pr-list">{filteredPullRequests.map(pr => <div className="pr-row" key={pr.id}><div className="pr-icon"><GitPullRequest size={17}/></div><div className="pr-main"><div className="pr-title">{pr.title}</div><div className="pr-meta"><span>{pr.id}</span><span>·</span><span>{pr.repo}</span><span>·</span><span>{pr.age}</span></div></div><span className={'status-pill ' + pr.tone}>{pr.status}</span><div className="reviewer-stack">{pr.reviewers.map((r,i)=><span key={r} className={'mini-avatar avatar-' + i}>{r}</span>)}</div></div>)}</div><div className="panel-footer">Showing {filteredPullRequests.length} of {pullRequests.length} sample pull requests <button className="text-button">See all <ArrowUpRight size={13}/></button></div></article>
+          <article className="panel pr-panel"><div className="panel-heading"><div><h2>Pull request activity</h2><p>Keep track of what needs your team's attention.</p></div><button className="text-button">View all <ArrowUpRight size={14}/></button></div><div className="filter-row">{['All', 'Needs review', 'Approved', 'Draft'].map((filter) => <button key={filter} onClick={() => setActiveFilter(filter)} className={'filter-chip ' + (activeFilter === filter ? 'selected' : '')}>{filter}</button>)}</div><div className="pr-list">{filteredPullRequests.map(pr => <div className="pr-row" key={pr.id}><div className="pr-icon"><GitPullRequest size={17}/></div><div className="pr-main"><div className="pr-title">{pr.title}</div><div className="pr-meta"><span>{pr.id}</span><span>·</span><span>{pr.repo}</span><span>·</span><span>{pr.age}</span></div></div><span className={'status-pill ' + pr.tone}>{pr.status}</span><div className="reviewer-stack">{pr.reviewers.map((r,i)=><span key={r} className={'mini-avatar avatar-' + i}>{r}</span>)}</div></div>)}</div><div className="panel-footer">Showing {filteredPullRequests.length} of {pullRequests.length} pull requests <button className="text-button">See all <ArrowUpRight size={13}/></button></div></article>
           <article className="panel activity-panel"><div className="panel-heading"><div><h2>Team activity</h2><p>Latest updates from your repositories.</p></div><button className="more-button" aria-label="More activity options"><MoreHorizontal size={18}/></button></div><div className="activity-list">{events.map((event,i)=><div className="event-row" key={i}><div className={'event-avatar ' + event.color}>{event.initials}</div><div className="event-copy"><p>{event.text} <strong>{event.target}</strong></p><span>{event.time}</span></div></div>)}</div><button className="activity-link">View activity log <ArrowUpRight size={14}/></button></article>
         </section>
         <section className="bottom-note"><div className="note-icon"><Github size={18}/></div><div><strong>Bring your repositories into DevFlow</strong><p>Connect GitHub to turn pull requests, reviews, and issues into actionable engineering insights.</p></div><button className="secondary-button">Connect GitHub <ArrowUpRight size={14}/></button></section>
-        <footer>DevFlow <span>·</span> Engineering, in sync. <span className="footer-right">Demo workspace · Illustrative sample data</span></footer>
+        <footer>DevFlow <span>·</span> Engineering, in sync. <span className="footer-right">{apiStatus}</span></footer>
       </div>
     </main>
   </div>
