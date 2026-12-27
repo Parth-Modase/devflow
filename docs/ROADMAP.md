@@ -40,7 +40,7 @@ This roadmap distinguishes implemented repository code from work that still need
 - [x] Add client-side pull-request search and status filters.
 - [x] Connect dashboard metrics and pull-request list to live API endpoints.
 - [x] Add dedicated pull-request, repository, and issue views.
-- [ ] Add live team activity view and activity timeline.
+- [x] Add live workspace activity feed from persisted GitHub webhook events.
 - [ ] Improve loading, empty, and error states.
 - [ ] Add workspace creation and repository connection flows.
 
