@@ -52,6 +52,11 @@ async function main() {
   assert.equal(activity.status, 200);
   assert.ok(activity.data.pagination.total >= 1, 'workspace activity should include webhook deliveries');
   assert.ok(activity.data.data.some((event) => event.title === 'CI webhook projection test'));
+  const invalidWorkspace = await request('/workspaces', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: 'x', slug: 'Invalid Slug' }) });
+  assert.equal(invalidWorkspace.status, 400, 'workspace validation should reject invalid input');
+  const duplicateWorkspace = await request('/workspaces', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: 'Duplicate Demo', slug: 'demo-engineering' }) });
+  assert.equal(duplicateWorkspace.status, 409, 'duplicate workspace slugs should return conflict');
+
   console.log('DevFlow API smoke tests passed', { workspace: workspaces.data[0].slug, pullRequests: prs.data.pagination.total, issues: issues.data.pagination.total, webhookProjection: 'verified and idempotent' });
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });
