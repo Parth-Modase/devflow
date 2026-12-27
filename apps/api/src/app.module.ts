@@ -6,12 +6,16 @@ import { PrismaModule } from './prisma/prisma.module';
 import { RepositoriesModule } from './repositories/repositories.module';
 import { WebhooksModule } from './webhooks/webhooks.module';
 import { WorkspacesModule } from './workspaces/workspaces.module';
+import { PullRequestsModule } from './pull-requests/pull-requests.module';
+import { IssuesModule } from './issues/issues.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     PrismaModule,
     WorkspacesModule,
+    PullRequestsModule,
+    IssuesModule,
     RepositoriesModule,
     AnalyticsModule,
     WebhooksModule,
