@@ -42,7 +42,7 @@ The goal is to surface workflow bottlenecks and team context—not to rank indiv
 - Prisma schema and initial PostgreSQL migration for users, workspaces, memberships, connected repositories, pull requests, reviews, issues, and webhook events.
 - Repeatable seed script for a synthetic demo workspace, repository, pull requests, reviews, and issues.
 - PostgreSQL and Redis services defined in Docker Compose.
-- GitHub Actions workflow for TypeScript checks and production builds.
+- GitHub Actions workflow for TypeScript checks, production builds, PostgreSQL migrations, demo seeding, API smoke checks, and webhook verification.
 
 ## Architecture
 
@@ -150,7 +150,7 @@ Base URL: `http://localhost:3001/api`
 | GET | `/workspaces/:id/analytics/overview` | Aggregated engineering metrics |
 | POST | `/webhooks/github` | Verify and persist GitHub deliveries |
 
-See [API documentation](docs/API.md) for request behavior and known limitations.
+See [API documentation](docs/API.md) for request behavior and known limitations. Run `npm run test:smoke` against a seeded, running API to verify core reads, pagination validation, webhook signature rejection, projection, and duplicate delivery handling.
 
 ## Roadmap
 
