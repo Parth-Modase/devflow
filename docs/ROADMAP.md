@@ -39,7 +39,8 @@ This roadmap distinguishes implemented repository code from work that still need
 - [x] Build the initial engineering overview dashboard.
 - [x] Add client-side pull-request search and status filters.
 - [x] Connect dashboard metrics and pull-request list to live API endpoints.
-- [ ] Add dedicated repository, issue, and team views.
+- [x] Add dedicated pull-request, repository, and issue views.
+- [ ] Add live team activity view and activity timeline.
 - [ ] Improve loading, empty, and error states.
 - [ ] Add workspace creation and repository connection flows.
 
