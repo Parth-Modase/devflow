@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Activity, ArrowDownRight, ArrowUpRight, Bell, GitBranch, GitPullRequest, Github, LayoutDashboard, Search, Settings2, ShieldCheck, Users, CircleDot, Clock3, CheckCircle2, MoreHorizontal, Plus } from 'lucide-react'
 
 const samplePullRequests = [
@@ -89,7 +89,7 @@ function App() {
     void loadWorkspace();
     return () => { cancelled = true; };
   }, []);
-  async function createWorkspace(event: React.FormEvent<HTMLFormElement>) {
+  async function createWorkspace(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setWorkspaceSaving(true);
     setWorkspaceError('');
