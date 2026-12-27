@@ -68,7 +68,7 @@ Required headers:
 - `X-GitHub-Delivery`
 - `X-GitHub-Event`
 
-The delivery ID is unique. Replayed deliveries are acknowledged as duplicates rather than inserted again. Verified deliveries are persisted for later processing; event-specific projection into pull requests and issues is not implemented yet.
+The delivery ID is unique. Replayed deliveries are acknowledged as duplicates rather than inserted again. Verified deliveries are persisted with their delivery ID and associated repository. Supported `pull_request`, `issues`, and `pull_request_review` events are projected into normalized pull request, issue, and review records using GitHub IDs for idempotent upserts. Replayed deliveries safely repeat those upserts. Events for repositories that are not connected are stored but not projected. Requested-reviewer events and background queue processing are not implemented yet.
 
 ## Security note
 
